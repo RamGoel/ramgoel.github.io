@@ -158,4 +158,13 @@ export const wishlist: Thing[] = [
         size: 60,
         ground: 90,
     },
+    {
+        name: 'Mini 4 Pro',
+        brand: 'DJI',
+        image: '/things/dji-mini-4-pro.webp',
+        width: 800,
+        height: 477,
+        size: 110,
+        ground: 80,
+    },
 ]
