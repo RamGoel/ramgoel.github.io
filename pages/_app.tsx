@@ -9,7 +9,7 @@ import ThemeToggle from '@/components/ThemeToggle'
 
 // Primary font for body text - clean and readable
 const inter = Inter({
-    weight: ['400', '500', '600'],
+    weight: ['400', '500', '600', '800'],
     subsets: ['latin'],
     variable: '--font-inter',
 })

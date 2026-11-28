@@ -132,6 +132,7 @@ async function main() {
     const pages = [
         { slug: 'blog', title: 'Writing', subtitle: 'Blog' },
         { slug: 'work', title: 'UI studies', subtitle: 'Work' },
+        { slug: 'things', title: 'Things', subtitle: 'Things I use' },
         {
             slug: 'on-device-voice',
             title: 'On-device voice',
