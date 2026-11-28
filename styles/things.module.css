@@ -1,0 +1,204 @@
+.title {
+    margin: 0 0 0 -0.04em;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    font-weight: 600;
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: rgb(23 23 23);
+}
+:global(.dark) .title {
+    color: rgb(245 245 245);
+}
+
+.shelf {
+    --shade-soft: rgb(60 50 30 / 0.2);
+    --shade-hard: rgb(40 30 20 / 0.5);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    row-gap: 64px;
+    margin: 72px 0 0;
+    padding: 0;
+    list-style: none;
+}
+:global(.dark) .shelf {
+    --shade-soft: rgb(0 0 0 / 0.5);
+    --shade-hard: rgb(0 0 0 / 0.8);
+}
+
+.item {
+    flex: 0 0 25%;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 0 8px;
+}
+
+.stage {
+    --draw: min(calc(var(--h) * 1px), calc(var(--h) / 280 * 100cqw));
+    position: relative;
+    display: block;
+    height: var(--draw);
+    width: calc(var(--draw) * var(--ratio));
+}
+:global(.dark) .stage::before {
+    content: '';
+    position: absolute;
+    inset: -18% -22% -6%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.07), transparent);
+    pointer-events: none;
+}
+
+.object {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 100%;
+    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.floor {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: var(--ground);
+    height: 0;
+    transform: translateX(-50%);
+}
+.floor::before,
+.floor::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition:
+        opacity 0.4s,
+        transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.floor::before {
+    width: 124%;
+    height: clamp(12px, 9cqw, 24px);
+    background: radial-gradient(closest-side, var(--shade-soft), transparent);
+}
+.floor::after {
+    width: 96%;
+    height: clamp(4px, 2.6cqw, 7px);
+    background: radial-gradient(closest-side, var(--shade-hard), transparent);
+    filter: blur(1.5px);
+}
+
+.caption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+}
+.name {
+    font: 600 15px/1.25 var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    color: rgb(23 23 23);
+    text-wrap: balance;
+    transition: color 0.18s;
+}
+:global(.dark) .name {
+    color: rgb(245 245 245);
+}
+.meta {
+    font: 500 10px/1.5 var(--font-mono), monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(115 115 115);
+    text-wrap: balance;
+}
+.meta i {
+    font-style: normal;
+    color: rgb(163 163 163);
+}
+
+@media (hover: hover) {
+    .card:hover .object {
+        transform: translateY(-9px) scale(1.03);
+        transition-duration: 0.18s;
+    }
+    .card:hover .floor::before {
+        transform: translate(-50%, -50%) scale(1.12);
+        opacity: 0.75;
+    }
+    .card:hover .floor::after {
+        transform: translate(-50%, -50%) scale(0.86);
+        opacity: 0.45;
+    }
+}
+
+.wishlist {
+    margin-top: 104px;
+    padding-top: 40px;
+    border-top: 1px dashed rgb(212 212 212);
+}
+:global(.dark) .wishlist {
+    border-top-color: rgb(64 64 64);
+}
+
+.wishlist .shelf {
+    margin-top: 56px;
+}
+
+@media (max-width: 900px) {
+    .item {
+        flex-basis: 33.333%;
+    }
+}
+@media (max-width: 560px) {
+    .shelf {
+        row-gap: 44px;
+        margin-top: 48px;
+    }
+    .item {
+        flex-basis: 50%;
+    }
+    .card {
+        gap: 16px;
+        padding: 0 6px;
+    }
+    .name {
+        font-size: 14px;
+    }
+    .meta {
+        display: flex;
+        flex-direction: column;
+        font-size: 9.5px;
+    }
+    .meta i {
+        display: none;
+    }
+    .wishlist {
+        margin-top: 72px;
+        padding-top: 28px;
+    }
+    .wishlist .shelf {
+        margin-top: 40px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card:hover .object,
+    .object {
+        transform: none;
+    }
+}
