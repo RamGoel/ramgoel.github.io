@@ -97,6 +97,14 @@ export const projects: Project[] = [
         group: 'conch',
     },
     {
+        id: 23,
+        title: 'Instinct — always-on Telegram assistant with generative UI',
+        content: '',
+        url: '',
+        type: 'side',
+        group: 'personal',
+    },
+    {
         id: 1,
         title: 'MeetGraph — realtime speech to diagrams',
         content: '',
