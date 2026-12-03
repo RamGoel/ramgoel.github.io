@@ -19,6 +19,7 @@ export const projects: Project[] = [
         url: '',
         type: 'side',
         group: 'personal',
+        preview: '/project-7.gif',
     },
     {
         id: 6,
