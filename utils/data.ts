@@ -13,6 +13,15 @@ type Project = {
 
 export const projects: Project[] = [
     {
+        id: 23,
+        title: 'Buddy — a personal AI assistant like Instinct',
+        content: '',
+        url: '',
+        type: 'side',
+        group: 'personal',
+        preview: '/project-7.gif',
+    },
+    {
         id: 6,
         title: 'In-App SDK & embeds for Sarvam voice agents',
         content: '',
@@ -95,14 +104,6 @@ export const projects: Project[] = [
         url: '',
         type: 'side',
         group: 'conch',
-    },
-    {
-        id: 23,
-        title: 'Instinct — always-on Telegram assistant with generative UI',
-        content: '',
-        url: '',
-        type: 'side',
-        group: 'personal',
     },
     {
         id: 1,
