@@ -9,12 +9,23 @@ type Project = {
     github?: string
     video?: string
     preview?: string
+    hidden?: boolean
 }
 
 export const projects: Project[] = [
     {
+        id: 24,
+        title: 'Generative UI chat that answers with live, tappable UI',
+        content: '',
+        url: '',
+        type: 'side',
+        group: 'personal',
+        preview: '/project-8.gif',
+        hidden: true,
+    },
+    {
         id: 23,
-        title: 'Buddy — a personal AI assistant like Instinct',
+        title: 'Buddy, a personal AI assistant for tasks and follow-ups',
         content: '',
         url: '',
         type: 'side',
@@ -23,7 +34,7 @@ export const projects: Project[] = [
     },
     {
         id: 6,
-        title: 'In-App SDK & embeds for Sarvam voice agents',
+        title: 'In-app SDK that puts Sarvam voice agents in any app',
         content: '',
         url: '/experiments/on-device-voice',
         type: 'side',
@@ -32,7 +43,7 @@ export const projects: Project[] = [
     },
     {
         id: 5,
-        title: 'Genie — NL → voice agent configs with live testing',
+        title: 'Genie, an AI copilot that builds voice agents in minutes',
         content: '',
         url: '/experiments/on-device-models',
         type: 'side',
@@ -41,7 +52,7 @@ export const projects: Project[] = [
     },
     {
         id: 3,
-        title: 'Sarvam Code — Cursor-like AI coding in VS Code',
+        title: 'Sarvam Code, a Cursor-like AI coding agent in VS Code',
         content: '',
         url: 'https://x.com/theramgoel/status/1960756249672474801',
         type: 'side',
@@ -50,7 +61,7 @@ export const projects: Project[] = [
     },
     {
         id: 4,
-        title: 'Tatva — design system + MCP across 5+ products',
+        title: 'Tatva, Sarvam’s design system and MCP across 5+ products',
         content: '',
         url: '',
         type: 'side',
