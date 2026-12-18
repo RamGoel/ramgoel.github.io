@@ -249,6 +249,11 @@ export const talks = [
 
 export const xWritings = [
     {
+        title: 'Design systems are now for agents, not humans',
+        url: 'https://x.com/ramgoel_/status/2133998458164105260',
+        date: '18 Dec, 2026',
+    },
+    {
         title: 'How AI coding has shaped for me',
         url: 'https://x.com/ramgoel_/status/2132523835828359250',
         date: '14 Dec, 2026',
