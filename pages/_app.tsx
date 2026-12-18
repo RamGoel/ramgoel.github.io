@@ -1,31 +1,22 @@
 import '@/styles/globals.css'
 import { Analytics } from '@vercel/analytics/react'
 import type { AppProps } from 'next/app'
-import { Inter, JetBrains_Mono, Syne } from 'next/font/google'
+import { Inter, JetBrains_Mono } from 'next/font/google'
 import { usePathname } from 'next/navigation'
 import '@/pages/work/growth-square/growth-square.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import ThemeToggle from '@/components/ThemeToggle'
 
-// Primary font for body text - clean and readable
 const inter = Inter({
     weight: ['400', '500', '600'],
     subsets: ['latin'],
     variable: '--font-inter',
 })
 
-// Secondary font for code/accents
 const mono = JetBrains_Mono({
     weight: ['400', '500'],
     subsets: ['latin'],
     variable: '--font-mono',
-})
-
-// Display font for navigation - stylish, artistic
-const syne = Syne({
-    weight: ['400', '500', '600'],
-    subsets: ['latin'],
-    variable: '--font-display',
 })
 
 export default function App({ Component, pageProps }: AppProps) {
@@ -41,7 +32,7 @@ export default function App({ Component, pageProps }: AppProps) {
 
     return (
         <ThemeProvider>
-            <main className={`${inter.variable} ${mono.variable} ${syne.variable} font-sans`}>
+            <main className={`${inter.variable} ${mono.variable} font-sans`}>
                 {isPageRoute ? (
                     <Component {...pageProps} />
                 ) : (

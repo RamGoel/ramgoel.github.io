@@ -11,8 +11,9 @@ const config: Config = {
         extend: {
             fontFamily: {
                 sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+                serif: ['var(--font-reading)'],
                 mono: ['var(--font-mono)', 'monospace'],
-                display: ['var(--font-display)', 'system-ui', 'sans-serif'],
+                display: ['var(--font-inter)', 'system-ui', 'sans-serif'],
             },
             animation: {
                 slide: 'slide 3.5s linear infinite',

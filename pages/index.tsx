@@ -1,16 +1,14 @@
 import { PageMeta } from '@/components/PageMeta'
-import { motion, useReducedMotion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, FileText } from 'lucide-react'
+import { motion } from 'framer-motion'
 import fs from 'fs'
 import matter from 'gray-matter'
 import Link from 'next/link'
 import moment from 'moment'
 import path from 'path'
-import { projects } from '@/utils/data'
+import { interactions, projects, xWritings } from '@/utils/data'
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
 
-const workProjects = projects.filter((project) => project.group !== 'conch' && project.preview && !project.hidden)
+const workProjects = projects.filter((project) => project.group !== 'conch' && !project.hidden && (project.preview || project.home))
 
 type Blog = {
     title: string
@@ -30,100 +28,6 @@ const staggerItem = {
         opacity: 1,
         transition: { duration: 0.4, ease: [0.25, 0.4, 0.25, 1] }
     },
-}
-
-type WorkProject = (typeof workProjects)[number]
-
-// Shows a GIF's first frame (drawn to a canvas) until `playing` is true,
-// then swaps in the animated GIF.
-function PausedGif({ src, playing }: { src: string; playing: boolean }) {
-    const canvasRef = useRef<HTMLCanvasElement>(null)
-    const [ready, setReady] = useState(false)
-    const [aspect, setAspect] = useState(16 / 9)
-
-    useEffect(() => {
-        const img = new window.Image()
-        img.onload = () => {
-            const canvas = canvasRef.current
-            const ctx = canvas?.getContext('2d')
-            if (!canvas || !ctx) return
-            canvas.width = img.naturalWidth
-            canvas.height = img.naturalHeight
-            ctx.drawImage(img, 0, 0)
-            setAspect(img.naturalWidth / img.naturalHeight)
-            setReady(true)
-        }
-        img.src = src
-    }, [src])
-
-    return (
-        <span
-            style={{ aspectRatio: aspect, width: `min(100cqw, ${aspect} * 100cqh)` }}
-            className={`relative block overflow-hidden rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.12)] ring-1 ring-black/5 transition-[opacity,transform] duration-300 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 dark:ring-white/10 ${ready ? 'opacity-100' : 'opacity-0'}`}
-        >
-            <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full object-cover" />
-            {playing && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            )}
-        </span>
-    )
-}
-
-function ProjectTile({ project }: { project: WorkProject }) {
-    const [hovered, setHovered] = useState(false)
-    const reduceMotion = useReducedMotion()
-    const [name] = project.title.split(' — ')
-    const external = project.url?.startsWith('http')
-    const tileClass =
-        'group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-neutral-100 outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:bg-neutral-800/60 dark:focus-visible:ring-neutral-500'
-    const hoverProps = {
-        onMouseEnter: () => setHovered(true),
-        onMouseLeave: () => setHovered(false),
-        onFocus: () => setHovered(true),
-        onBlur: () => setHovered(false),
-    }
-
-    const body = project.preview ? (
-        <>
-            <span className="absolute inset-x-6 bottom-12 top-6 flex sm:inset-x-12 sm:bottom-16 sm:top-12 items-center justify-center [container-type:size]">
-                <PausedGif src={project.preview} playing={hovered && !reduceMotion} />
-            </span>
-            <span className="pointer-events-none absolute bottom-4 left-5 right-5 translate-y-1 truncate text-sm font-medium text-neutral-900 opacity-0 transition duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none dark:text-neutral-100 sm:bottom-5 sm:left-6 sm:right-6 sm:text-base [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
-                {name}
-            </span>
-        </>
-    ) : (
-        <span className="absolute inset-0 flex items-center justify-center p-6 text-center font-mono text-xs uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-            {name}
-        </span>
-    )
-
-    return (
-        <li className="w-[85vw] shrink-0 snap-start sm:w-[34rem]">
-            {project.url ? (
-                <a
-                    href={project.url}
-                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    aria-label={project.title}
-                    className={tileClass}
-                    {...hoverProps}
-                >
-                    {body}
-                </a>
-            ) : (
-                <div
-                    tabIndex={project.preview ? 0 : undefined}
-                    role={project.preview ? 'img' : undefined}
-                    aria-label={project.title}
-                    className={tileClass}
-                    {...hoverProps}
-                >
-                    {body}
-                </div>
-            )}
-        </li>
-    )
 }
 
 // Brand marks from Simple Icons (simpleicons.org, CC0).
@@ -166,84 +70,100 @@ const STACK = [
     },
 ]
 
+const STACK_DECK = STACK.filter((tool) => tool.name !== 'Claude Design')
+const DECK_TILT = ['-rotate-6', '-rotate-3', 'rotate-0', 'rotate-3', 'rotate-6'] as const
+
 function Stack() {
+    const others = STACK_DECK.length - 1
+
     return (
-        <section className="space-y-4">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Stack</h3>
-            <ul className="space-y-3">
-                {STACK.map((tool) => (
-                    <li key={tool.name} className="flex items-center gap-3 text-sm">
-                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${tool.tile}`}>
-                            <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
+        <div className="flex items-center gap-2.5">
+            <ul
+                aria-label="Stack: Claude, Claude Code, Next.js, Vercel, Zed"
+                className="flex items-end py-1"
+            >
+                {STACK_DECK.map((tool, i) => (
+                    <li
+                        key={tool.name}
+                        title={`${tool.name}: ${tool.role}`}
+                        className={`relative origin-bottom ${i > 0 ? '-ml-2' : ''} ${DECK_TILT[i]}`}
+                        style={{ zIndex: STACK_DECK.length - i }}
+                    >
+                        <span className={`flex h-6 w-6 items-center justify-center rounded-md shadow-[0_3px_8px_rgba(0,0,0,0.12)] ring-1 ring-black/10 transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 motion-reduce:transition-none dark:ring-white/10 ${tool.tile}`}>
+                            <svg aria-hidden viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor">
                                 <path d={tool.path} />
                             </svg>
                         </span>
-                        <span className="text-neutral-900 dark:text-neutral-100">{tool.name}</span>
-                        <span aria-hidden className="mx-1 flex-1 border-b border-dotted border-neutral-300 dark:border-neutral-700" />
-                        <span className="text-neutral-500 dark:text-neutral-400">{tool.role}</span>
                     </li>
                 ))}
+            </ul>
+            <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                I use <span className="text-neutral-900 dark:text-neutral-100">Claude</span>
+                {' '}+ {others} others
+            </p>
+        </div>
+    )
+}
+
+
+function ProjectList() {
+    return (
+        <section className="space-y-4">
+            <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Things I&apos;ve Built</h3>
+            <VideoGrid />
+            <ul className="grid grid-cols-1 sm:grid-cols-2">
+                {workProjects.map((project, i) => {
+                    const lastRowStart = workProjects.length - (workProjects.length % 2 === 0 ? 2 : 1)
+                    const isLeft = i % 2 === 0
+                    const isLast = i === workProjects.length - 1
+                    return (
+                        <li
+                            key={project.id + project.title}
+                            className={[
+                                'py-3 text-sm',
+                                'border-dotted border-neutral-300/20 dark:border-neutral-500/20',
+                                isLeft ? 'sm:border-r sm:pr-6' : 'sm:pl-6',
+                                isLast ? '' : 'border-b',
+                                i >= lastRowStart ? 'sm:border-b-0' : 'sm:border-b',
+                            ].join(' ')}
+                        >
+                            <p className="text-neutral-900 dark:text-neutral-100">{project.title}</p>
+                            {project.content ? (
+                                <p className="mt-0.5 text-neutral-500 dark:text-neutral-400">{project.content}</p>
+                            ) : null}
+                        </li>
+                    )
+                })}
             </ul>
         </section>
     )
 }
 
-// Lines the first card up with the text column (max-w-2xl, px-5) while letting
-// the row run to the edges of the viewport.
-const COLUMN_INSET = 'max(1.25rem, calc((100vw - 42rem) / 2 + 1.25rem))'
-
-function ProjectCarousel() {
-    const listRef = useRef<HTMLUListElement>(null)
-    const [canPrev, setCanPrev] = useState(false)
-    const [canNext, setCanNext] = useState(true)
-
-    const updateEdges = () => {
-        const list = listRef.current
-        if (!list) return
-        setCanPrev(list.scrollLeft > 4)
-        setCanNext(list.scrollLeft + list.clientWidth < list.scrollWidth - 4)
-    }
-
-    useEffect(() => {
-        updateEdges()
-        window.addEventListener('resize', updateEdges)
-        return () => window.removeEventListener('resize', updateEdges)
-    }, [])
-
-    const scrollByCard = (direction: 1 | -1) => {
-        const list = listRef.current
-        const card = list?.querySelector('li')
-        if (!list || !card) return
-        list.scrollBy({ left: direction * (card.clientWidth + 16), behavior: 'smooth' })
-    }
-
-    const arrowClass =
-        'flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 transition-colors hover:bg-neutral-200 disabled:pointer-events-none disabled:opacity-40 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'
-
+function VideoGrid() {
     return (
-        <section className="space-y-4">
-            <div className="flex items-center justify-between">
-                <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Things I&apos;ve Built</h3>
-                <div className="flex gap-2">
-                    <button type="button" aria-label="Previous project" onClick={() => scrollByCard(-1)} disabled={!canPrev} className={arrowClass}>
-                        <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button type="button" aria-label="Next project" onClick={() => scrollByCard(1)} disabled={!canNext} className={arrowClass}>
-                        <ChevronRight className="h-4 w-4" />
-                    </button>
-                </div>
-            </div>
-            <ul
-                ref={listRef}
-                onScroll={updateEdges}
-                style={{ paddingInline: COLUMN_INSET, scrollPaddingInline: COLUMN_INSET }}
-                className="relative left-1/2 flex w-screen -translate-x-1/2 snap-x snap-mandatory gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-                {workProjects.map((project) => (
-                    <ProjectTile key={project.id + project.title} project={project} />
-                ))}
-            </ul>
-        </section>
+        <ul className="grid grid-cols-3 gap-1.5">
+            {interactions.slice(0, 3).map((item) => (
+                <li key={item.id}>
+                    <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="relative block overflow-hidden bg-neutral-100 ring-1 ring-black/5 outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:bg-neutral-900 dark:ring-white/10 dark:focus-visible:ring-neutral-500"
+                    >
+                        <video
+                            src={item.preview}
+                            poster={item.poster}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            className="aspect-video w-full object-cover"
+                        />
+                        <span className="sr-only">{item.title}</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
     )
 }
 
@@ -262,21 +182,23 @@ export default function Home({ blogs = [] }: { blogs: Blog[] }) {
                     variants={staggerContainer}
                     initial="initial"
                     animate="animate"
-                    className="w-full max-w-2xl px-5 py-6 lg:py-16 flex flex-col items-center"
+                    className="w-full max-w-[46.2rem] px-5 py-6 lg:py-16 flex flex-col items-center"
                 >
                     {/* Left column */}
                     <div className="space-y-6 w-full">
-                        {/* Photo */}
-                        <div className="flex flex-col gap-6">
-                            <figure className="relative aspect-[2/1] w-full overflow-hidden rounded-3xl bg-neutral-100 dark:bg-neutral-900">
+                        <div>
+                            <figure className="relative aspect-[2/1] w-full overflow-hidden bg-neutral-100 dark:bg-neutral-900">
                                 <Image
                                     src="/ram-hero.jpg"
                                     alt="Ram Goel"
                                     fill
-                                    sizes="(min-width: 672px) 632px, 100vw"
+                                    sizes="(min-width: 739px) 739px, 100vw"
                                     className="object-cover object-[50%_40%]"
                                     priority
                                 />
+                                <span className="absolute left-1 top-1 z-10 bg-white px-1.5 py-1 text-[10px] font-normal leading-none text-neutral-800 shadow-sm">
+                                    Chokramudi Peak, Kerala, India
+                                </span>
                             </figure>
                         </div>
 
@@ -300,54 +222,58 @@ export default function Home({ blogs = [] }: { blogs: Blog[] }) {
                                     {' '}for 100K+ daily users.
                                 </p>
                                 <p className="text-neutral-600 dark:text-neutral-400 leading-loose">
-                                    At Sarvam I&apos;ve worked across voice agents, TypeScript SDKs &amp; embeds, and Tatva, our design system. Shipped 14 releases in 14 days for the India AI Summit, and helped cut voice agent creation from days to under 10 minutes, now live on{' '}
-                                    <a href="https://indus.sarvam.ai" target="_blank" rel="noopener noreferrer" className="slide-underline text-neutral-900 dark:text-neutral-100">
-                                        Indus
-                                    </a>
-                                    .
-                                </p>
-                                <p className="text-neutral-600 dark:text-neutral-400 leading-loose">
                                     Based in Bengaluru. Outside work I build side projects and write about what I learn along the way.
                                 </p>
-                                <p className="text-neutral-600 dark:text-neutral-400 leading-loose">
-                                    <a href="https://github.com/RamGoel" target="_blank" rel="noopener noreferrer" className="slide-underline text-neutral-900 dark:text-neutral-100">
-                                        GitHub
-                                    </a>
-                                    {' '}&middot;{' '}
-                                    <a href="https://x.com/theRamGoel" target="_blank" rel="noopener noreferrer" className="slide-underline text-neutral-900 dark:text-neutral-100">
-                                        Twitter
-                                    </a>
-                                    {' '}&middot;{' '}
-                                    <a href="https://linkedin.com/in/ramgoel" target="_blank" rel="noopener noreferrer" className="slide-underline text-neutral-900 dark:text-neutral-100">
-                                        LinkedIn
-                                    </a>
-                                </p>
+                                <div className="flex items-center justify-end gap-4">
+                                    <p className="mr-auto text-neutral-600 dark:text-neutral-400 leading-loose">
+                                        <a href="https://github.com/RamGoel" target="_blank" rel="noopener noreferrer" className="slide-underline text-neutral-900 dark:text-neutral-100">
+                                            GitHub
+                                        </a>
+                                        {' '}&middot;{' '}
+                                        <a href="https://x.com/theRamGoel" target="_blank" rel="noopener noreferrer" className="slide-underline text-neutral-900 dark:text-neutral-100">
+                                            Twitter
+                                        </a>
+                                        {' '}&middot;{' '}
+                                        <a href="https://linkedin.com/in/ramgoel" target="_blank" rel="noopener noreferrer" className="slide-underline text-neutral-900 dark:text-neutral-100">
+                                            LinkedIn
+                                        </a>
+                                    </p>
+                                    <Stack />
+                                </div>
                             </div>
                         </motion.div>
 
                         {/* Things I&apos;ve Built */}
                         <motion.div variants={staggerItem} className="pt-8">
-                            <ProjectCarousel />
-                        </motion.div>
-
-                        {/* Stack */}
-                        <motion.div variants={staggerItem} className="pt-8">
-                            <Stack />
+                            <ProjectList />
                         </motion.div>
 
                         {/* Writings */}
                         <motion.div variants={staggerItem} className="space-y-4 pt-8">
                             <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-500">Writings</h3>
                             <ul className="group/list space-y-3">
+                                {xWritings.map((piece) => (
+                                    <li key={piece.url} className="transition duration-200 ease-out group-hover/list:opacity-40 group-hover/list:blur-[1.5px] group-focus-within/list:opacity-40 group-focus-within/list:blur-[1.5px] hover:!opacity-100 hover:!blur-none focus-within:!opacity-100 focus-within:!blur-none motion-reduce:transition-none">
+                                        <a
+                                            href={piece.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="group flex items-center gap-3 text-sm"
+                                        >
+                                            <span className="min-w-0 truncate text-neutral-900 dark:text-neutral-100">
+                                                {piece.title}
+                                            </span>
+                                            <span aria-hidden className="mx-1 min-w-4 flex-1 border-b border-dotted border-neutral-300 dark:border-neutral-700" />
+                                            <span className="shrink-0 text-neutral-500 dark:text-neutral-400">{piece.date}</span>
+                                        </a>
+                                    </li>
+                                ))}
                                 {blogs.map((blog) => (
                                     <li key={blog.slug} className="transition duration-200 ease-out group-hover/list:opacity-40 group-hover/list:blur-[1.5px] group-focus-within/list:opacity-40 group-focus-within/list:blur-[1.5px] hover:!opacity-100 hover:!blur-none focus-within:!opacity-100 focus-within:!blur-none motion-reduce:transition-none">
                                         <Link
                                             href={`/blog/${blog.slug}`}
                                             className="group flex items-center gap-3 text-sm"
                                         >
-                                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-500 transition-colors group-hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-400 dark:group-hover:text-neutral-100">
-                                                <FileText aria-hidden className="h-3.5 w-3.5" />
-                                            </span>
                                             <span className="min-w-0 truncate text-neutral-900 dark:text-neutral-100">
                                                 {blog.title}
                                             </span>
